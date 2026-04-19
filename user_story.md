@@ -28,6 +28,7 @@
 - `Home State`：顯示 `Task List` 與 `Composer`，可用來發起新對話。
 - `Thread State`：顯示單一 `Chat Thread` 與其對應的 `Composer`，可用來延續既有對話。
 - `Streaming Response State`：系統正在流式回覆的暫時狀態，此時送出按鈕與 `Return` 送出能力不可用。
+- `Task History Popup State`：整個 extension 只存在一個 `Task History Popup` 狀態，所有會開啟任務歷史的入口都共用這個狀態。
 
 ### 核心資料概念
 
@@ -47,6 +48,12 @@
 
 - `State transition`：在 `Home State` 與 `Thread State` 之間切換，例如點擊既有 task、返回首頁、按下 `New Chat Action`、在 `Home State` 送出後建立新 thread。
 - `In-thread action`：在目前對話中操作，不離開當前 thread，例如複製內容、切換模型、切換 reasoning、在 `Thread State` 內繼續送出訊息。
+
+### Popup 規則
+
+- `Task History Popup` 的 popup state 只會有一個。
+- 右上 history 按鈕與 `View all` 都共用同一個 `Task History Popup State`。
+- 任一入口開啟的都是同一個 `Task History Popup`，不另外建立新的 popup instance 或獨立狀態。
 
 ## 本期 v1 User Stories
 
@@ -68,7 +75,7 @@
 
 - `Story ID`：US-03
 - `As a` 使用者，`I want` 從 `Task History Popup` 選取任一 `Task`，`So that` 我可以不離開目前上下文位置就快速切換到其他對話。
-- `入口與觸發`：點擊右上 history 按鈕開啟 `Task History Popup`，再點擊其中一筆任務。
+- `入口與觸發`：透過任一可用入口開啟共用的 `Task History Popup`，再點擊其中一筆任務。
 - `預期結果`：介面切換到對應的 `Chat Thread`；若目前在 `Home State`，也應直接進入該任務對話，並恢復該 task 的 `Thread Draft`。
 
 ### US-04 搜尋近期任務
@@ -84,7 +91,7 @@
 - `Story ID`：US-05
 - `As a` 使用者，`I want` 點擊 `View all` 查看更多任務入口，`So that` 我可以打開完整的任務歷史視圖來找既有對話。
 - `入口與觸發`：在 `Home State` 點擊 `Task List` 底部的 `View all`。
-- `預期結果`：系統顯示 `Task History Popup`，讓使用者可以接著搜尋或選取既有 `Task`。
+- `預期結果`：系統顯示共用的 `Task History Popup`，讓使用者可以接著搜尋或選取既有 `Task`。
 
 ### US-06 從對話頁返回首頁
 
@@ -178,6 +185,7 @@
 - 目前只根據 `design/index.html` 真實存在的內容推導，不把 IDE 中未落盤的 `design/design.html` 當作需求來源。
 - 英文 tooltip、placeholder 與選單名稱只作為互動線索，不代表底層能力已定案。
 - `Task History Popup` 與 `Task List` 顯示的都是同一類 `Task`，差異只在入口位置與使用情境。
+- `Task History Popup` 只有一個共用 state，所有相關入口都操作同一個 popup。
 - `Home State` 與每個 `Thread State` 都各自擁有獨立 draft，切換 state 時不互相覆蓋。
 - `New Chat Action` 的產品意圖不是立即建立空白 thread，而是帶使用者回到可發起新對話的 `Home State`。
 - 流式回覆期間只鎖送出能力，不延伸定義模型選單、reasoning 選單或其他 UI 是否同步鎖定。
