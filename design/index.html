@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="swiftui.css">
+    <link rel="stylesheet" href="style-reset.css">
+    <link rel="stylesheet" href="https://necolas.github.io/normalize.css/latest/normalize.css">
+
+    <title>OpenCodee</title>
+    <style>
+      :root {
+        --min-width: 350px;
+
+        --bg: #262626;
+        --accent: #5292f7;
+        --text: #9a9a9a;
+        --text-body: #c5c5c5;
+        --text-secondary: #6b6b6b;
+        --text-section: #a0a0a0;
+        --text-placeholder: #6d6d6d;
+        --button-hover: #2b2d2e;
+        --bg-bubble: #2e2e30;
+        --bg-editor: #3a3a3a;
+        --bg-codeblock: #1a1a1a;
+        --text-border: #4b4b4b;
+
+        --size-header: 13px;
+        --size-body: 12px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        background: var(--bg);
+        color: var(--text);
+        letter-spacing: 0.1px;
+        font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+      }
+
+      header {
+        height: 30px;
+        font-size: var(--size-header);
+        align-items: center;
+        gap: 6px;
+        padding: 6px;
+      }
+
+      .hovered:hover {
+        background-color: var(--button-hover);
+      }
+
+      .popup-trigger, .tab-switcher {
+        position: absolute;
+        display: none;
+      }
+
+      .popup-dev {
+        z-index: 5;
+        position: absolute;
+        color: var(--text-section);
+      }
+
+      .popup {
+        z-index: 5;
+        position: absolute;
+        visibility: hidden;
+        opacity: 0;
+        transition: opacity 0.1s;
+        color: var(--text-section);
+      }
+
+      .popup-panel {
+        padding: 12px 6px;
+        background-color: var(--bg-editor);
+        border-radius: 10px;
+        border: 0.5px solid var(--text-border);
+      }
+
+      .popup-trigger:checked + .popup {
+        visibility: visible;
+        opacity: 1;
+      }
+
+      .tab-previous {
+        display: block;
+        visibility: visible;
+        opacity: 1;
+      }
+
+      .tab-next {
+        display: none;
+        visibility: hidden;
+        opacity: 0;
+      }
+
+      body:has(#content-switcher:checked) .tab-previous {
+        display: none;
+        visibility: hidden;
+        opacity: 0;
+      }
+
+      body:has(#content-switcher:checked) .tab-next {
+        display: flex;
+        visibility: visible;
+        opacity: 1;
+      }
+
+      .hint-trigger {
+        position: relative;
+      }
+
+      .hint {
+        z-index: 9;
+        position: absolute;
+        visibility: hidden;
+        opacity: 0;
+        transition: opacity 0.1s; 
+        padding: 6px 12px;
+        color: var(--text-section);
+        background-color: var(--bg-editor);
+        border-radius: 10px;
+        border: 0.5px solid var(--text-border);
+      }
+
+      .hint-trigger:hover .hint {
+        visibility: visible;
+        opacity: 1;
+        text-wrap-mode: nowrap;
+      }
+
+      .header-toolbar {
+        padding-right: 8px;
+      }
+
+      .header-toolbar-button {
+        padding: 3px;
+        border-radius: 30%;
+      }
+
+      .header-toolbar-button:hover, .header-toolbar-button:active {
+        background-color: var(--button-hover);
+      }
+
+      .min-w-panel {
+        min-width: var(--min-width);
+      }
+
+      .svg {
+        background-color: var(--text);
+        mask-size: contain;
+        mask-repeat: no-repeat;
+        mask-position: bottom center;
+      }
+
+      .svg-hover-highlight:hover {
+        background-color: var(--text-body);
+      }
+
+      .search-input {
+        color: var(--text-body);
+        padding: 0 8px;
+      }
+
+      .search-input::placeholder {
+        font-size: var(--size-body);
+        font-weight: 300;
+        letter-spacing: 0.25px;
+      }
+
+      .search-input::-webkit-search-cancel-button {
+        -webkit-appearance: none;
+      }
+
+      .content-history {
+        color: var(--text-body);
+      }
+
+      .content-history-row {
+        width: 100%;
+        height: 24px;
+        color: var(--text-body);
+        padding: 14px 8px;
+        border-radius: 8px;
+      }
+
+      .content-history-row:hover, .content-history-row:active {
+        background-color: var(--button-hover);
+      }
+
+      .view-all {
+        color: var(--text-secondary);
+        font-size: var(--size-body);
+        font-weight: 500;
+        padding: 6px 0;
+      }
+
+      .view-all:hover {
+        color: var(--text);
+      }
+
+      .app-icon {
+        background-color: var(--text-border);
+      }
+
+      .app-section{
+        width: 100%;
+        border: 1px solid;
+        margin: auto 0;
+      }
+
+      .chat-bubble {
+        display: inline-block;
+        padding: 10px;
+        border-radius: 10px;
+        color: var(--text-body);
+        background-color: var(--bg-bubble);
+        line-height: 1.5;
+      }
+
+      .bubble-toolbar {
+        opacity: 0;
+        transition: opacity 0.3s;
+        padding: 3px;
+      }
+
+      .chat-bubble-outline:hover .bubble-toolbar {
+        opacity: 1;
+      }
+
+      .response-bubble {
+        display: block;
+        padding: 10px;
+        color: var(--text-body);
+        line-height: 1.5;
+      }
+
+      .response-bubble-outline:hover .bubble-toolbar {
+        opacity: 1;
+      }
+
+      .codeblock {
+        color: var(--text-body);
+        background-color: var(--bg-codeblock);
+        padding: 0px 10px 10px 10px;
+        border-radius: 10px;
+        border-width: 0.25px;
+        border-style: solid;
+        border-color: var(--text-border);
+      }
+
+      .codeblock-header {
+        padding: 5px 0 10px 0;
+        color: var(--text);
+      }
+
+      footer {
+        position: absolute;
+        bottom: 0;
+        right: 0px;
+        left: 0px;
+        padding: 0 20px;
+        margin: 0;
+      }
+
+      .footer-background {
+        background-color: var(--bg);
+      }
+
+      .editor {
+        background-color: var(--bg-editor);
+        border-radius: 20px;
+      }
+
+      .editor-textarea {
+        z-index: 2;
+        min-height: 60px;
+        max-height: 180px;
+        width: 100%;
+        color: var(--text-body);
+        background-color: transparent;
+        margin: 12px 0 0 0;
+        padding: 6px 12px;
+        overflow-y: scroll;
+        overflow-x: hidden;
+        
+        text-overflow: ellipsis;
+        white-space: nowrap;    /* Prevents text from wrapping to a new line */
+
+        border: none;
+        outline: none;
+        -webkit-box-shadow: none;
+        -moz-box-shadow: none;
+        box-shadow: none;
+      }
+
+      .editor-textarea[contenteditable="true"]:empty::before {
+          color: var(--text-placeholder);
+          content: attr(placeholder);
+          cursor: text;
+      }
+
+      .editor-toolbar {
+        padding: 0 12px;
+        margin: 0 0 2px 0;
+      }
+
+      .editor-toolbar-item {
+        height: 30px;
+        padding: 12px;
+        margin: 6px 0;
+        border-radius: 15px;
+        text-wrap-mode: nowrap;
+      }
+
+      .editor-toolbar-popup-row {
+        color: var(--text-body);
+        font-size: var(--size-body);
+        width: 100%;
+        padding: 5px 8px;
+        border-radius: 10px;
+        align-items: center;
+      }
+
+      .editor-toolbar-item:hover, .editor-toolbar-item:active {
+        background-color: var(--button-hover);
+      }
+
+      .footer-toolbar {
+        padding: 6px;
+      }
+
+      .footer-toolbar-item {
+        height: 24px;
+        padding: 6px;
+        border-radius: 12px;
+      }
+
+      .footer-toolbar-item:hover, .footer-toolbar-item:active {
+        background-color: var(--button-hover);
+      }
+
+      .debug {
+        border: 1px solid red;
+      }
+
+    </style>
+  </head>
+
+
+  <!-- NOTE: 任何 content-history-row 點選後會進入「對話流 content」  -->
+  <body>
+    <div class="vstack" fill>
+      <input type="checkbox" id="content-switcher" class="tab-switcher"/>
+      <header class="min-w-panel hstack" alignment="center">
+        <div class="zstack">
+          <div id="back-homepage" class="tab-next hstack" alignment="center" spacing="s" fill>
+            <label for="content-switcher" class="hovered" style="border-radius: 10px; padding: 4px;">
+              <div class="svg svg-hover-highlight" style="height:9px; width:9px; mask-image:url(./icon/arrow.left.svg);"></div>
+            </label>
+
+            <span>
+              依 reference 實作純 HTML 單檔前端 依 reference 實作純 HTML 單檔前端
+            </span>
+          </div>
+
+          <div class="tab-previous hstack" alignment="center" fill>
+            <span>Tasks</span>
+          </div>
+        </div>
+
+        <div class="spacer"></div>
+        
+        <section class="header-toolbar hstack" alignment="bottom" spacing="s" style="min-width: 90px;">
+          
+          <!-- select-history -->
+          <label for="select-history" class="header-toolbar-button hint-trigger">
+            <div class="svg" style="height:14px; width:16px; mask-image:url(./icon/history.svg);"></div>
+            <div class="hint" style="top: 25px; right: -40px">
+              <span>Task history</span>
+            </div>
+          </label>
+
+          <input type="checkbox" id="select-history" class="popup-trigger"/>
+
+          <div id="popup:history" class="min-w-panel popup vstack" alignment="leading" spacing="s" style="top: 30px; left: 0px; padding: 0 20px;" fill>
+            <div class="vstack popup-panel" spacing="s" fill>
+              <div class="hstack" alignment="top" style="padding: 0 8px;" fill>
+                <div style="position: relative; top: -1px;"><div class="svg" style="height:13px; width:12px; mask-image:url(./icon/magnifyingglass.svg);"></div></div>
+                <input class="search-input" type="search" placeholder="Search recent tasks"/>
+                <div class="spacer"></div>
+              </div>
+              <div class="divider"></div>
+
+              <div class="vstack" style="max-height: 250px; overflow-y: auto;" fill>
+                <label for="content-switcher" class="hstack content-history-row" alignment="center" fill>
+                  <div><span>依 reference 實作純 HTML 單檔前端</span></div>
+                  <div class="spacer"></div>
+                  <div><span>1m</span></div>
+                </label>
+                
+                <label for="content-switcher" class="hstack content-history-row" alignment="center">
+                  <div><span>查明 Extension 啟動是否執行</span></div>
+                  <div class="spacer"></div>
+                  <div><span>1d</span></div>
+                </label>
+                
+                <label for="content-switcher" class="hstack content-history-row" alignment="center">
+                  <div><span>開始實作專案</span></div>
+                  <div class="spacer"></div>
+                  <div><span>2d</span></div>
+                </label>
+                
+                <label for="content-switcher" class="hstack content-history-row" alignment="center">
+                  <div><span>評估專案可行性</span></div>
+                  <div class="spacer"></div>
+                  <div><span>1w</span></div>
+                </label>
+                
+                <label for="content-switcher" class="hstack content-history-row" alignment="center">
+                  <div><span>評估專案可行性</span></div>
+                  <div class="spacer"></div>
+                  <div><span>1w</span></div>
+                </label>
+                
+                <label for="content-switcher" class="hstack content-history-row" alignment="center">
+                  <div><span>評估專案可行性</span></div>
+                  <div class="spacer"></div>
+                  <div><span>1w</span></div>
+                </label>
+                
+                <label for="content-switcher" class="hstack content-history-row" alignment="center">
+                  <div><span>評估專案可行性</span></div>
+                  <div class="spacer"></div>
+                  <div><span>1w</span></div>
+                </label>
+                
+                <label for="content-switcher" class="hstack content-history-row" alignment="center">
+                  <div><span>評估專案可行性</span></div>
+                  <div class="spacer"></div>
+                  <div><span>1w</span></div>
+                </label>
+                
+                <label for="content-switcher" class="hstack content-history-row" alignment="center">
+                  <div><span>評估專案可行性</span></div>
+                  <div class="spacer"></div>
+                  <div><span>1w</span></div>
+                </label>
+                
+                <label for="content-switcher" class="hstack content-history-row" alignment="center">
+                  <div><span>評估專案可行性</span></div>
+                  <div class="spacer"></div>
+                  <div><span>1w</span></div>
+                </label>
+                
+                <label for="content-switcher" class="hstack content-history-row" alignment="center">
+                  <div><span>評估專案可行性</span></div>
+                  <div class="spacer"></div>
+                  <div><span>1w</span></div>
+                </label>
+                
+                <label for="select-history" class="hstack content-history-row" alignment="center">
+                  <div><span>評估專案可行性</span></div>
+                  <div class="spacer"></div>
+                  <div><span>1w</span></div>
+                </label>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- setting -->
+          <!-- NOTE: v1 先不實作任何功能 -->
+          <a class="header-toolbar-button hint-trigger">
+            <div class="svg" style="height:14px; width:16px; mask-image:url(./icon/gearshape.svg);"></div>
+            <div class="hint" style="top: 25px; right: -25px">
+              <span>Settings</span>
+            </div>
+          </a>
+
+
+          <!-- NOTE: 會新開一個對話 -->
+          <a class="header-toolbar-button hint-trigger" style="top: 0.5px">
+            <div class="svg" style="height:16px; width:16px; mask-image:url(./icon/new.svg);"></div>
+            <div class="hint" style="top: 25px; right: -10px">
+              <span>New chat</span>
+            </div>
+          </a>
+
+
+        </section>
+      </header>
+
+      <!-- content -->
+      <section class="min-w-panel tab-previous content-homepage">
+        <div class="vstack content-history" fill>
+
+          <label for="content-switcher" class="hstack content-history-row" alignment="center">
+            <div><span>依 reference 實作純 HTML 單檔前端</span></div>
+            <div class="spacer"></div>
+            <div><span>1m</span></div>
+          </label>
+          
+          <label for="content-switcher" class="hstack content-history-row" alignment="center">
+            <div><span>查明 Extension 啟動是否執行</span></div>
+            <div class="spacer"></div>
+            <div><span>1d</span></div>
+          </label>
+          
+          <label for="content-switcher" class="hstack content-history-row" alignment="center">
+            <div><span>開始實作專案</span></div>
+            <div class="spacer"></div>
+            <div><span>2d</span></div>
+          </label>
+          
+          <label for="content-switcher" class="hstack content-history-row" alignment="center">
+            <div><span>評估專案可行性</span></div>
+            <div class="spacer"></div>
+            <div><span>1w</span></div>
+          </label>
+
+
+          <label for="select-history" class="view-all">
+            <span>View all (50)</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="min-w-panel tab-next vstack" style="overflow-y: visible; padding-top: 30px;" >
+        
+        <div class="hstack chat-bubble-outline" fill>
+          <div class="spacer"></div>
+          <div class="mistack vstack" style="max-width: 75%;">
+            <div class="chat-bubble">
+              為什麼我這個 input 只會對 back-homepage 有開關顯示的效果？
+              我想只用 CSS 讓所有 tab-next 跟 tab-previous 都會變化，做得到嗎？
+            </div>
+            <div class="hstack bubble-toolbar" alignment="center" spacing="s">
+              <div class="spacer"></div>
+              <div style="font-size: 11px; font-weight: 500;"><span>8:10 PM</span></div>
+              <div class="hovered hint-trigger" style="padding: 4px; border-radius: 6px;">
+                <div class="svg" style="height:12px; width:11px; mask-image:url(./icon/square.on.square.svg);"></div>
+                <div class="hint" style="bottom: 20px; right: -15px">
+                  <span>Copy</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="response-bubble-outline">
+          <div class="hstack response-bubble" fill>
+            因為這段目前不符合 text-overflow: ellipsis 生效條件，主要有 3 個點：
+          </div>
+  
+          <div class="codeblock">
+            <div class="vstack">
+              <div class="hstack codeblock-header" alignment="center">
+                <span>html</span>
+                <div class="spacer"></div>
+                <div class="hovered hint-trigger" style="padding: 4px; border-radius: 8px;">
+                  <div class="svg" style="height:12px; width:11px; mask-image:url(./icon/square.on.square.svg);"></div>
+                  <div class="hint" style="bottom: 25px; right: -15px">
+                    <span>Copy code</span>
+                  </div>
+                </div>
+              </div>
+              <span auto>
+                body:has(#content-switcher:checked) .tab-next {
+                  display: flex;
+                  visibility: visible;
+                  opacity: 1;
+                }
+              </span>
+            </div>
+          </div>
+  
+          <div class="hstack response-bubble" fill>
+            如果你要，我可以直接幫你把這段在 design.html 修成會正常顯示省略號的版本。
+          </div>
+  
+          <div class="hstack bubble-toolbar" alignment="center" spacing="s">
+            <div class="hovered hint-trigger" style="padding: 4px; border-radius: 6px;">
+              <div class="svg" style="height:12px; width:11px; mask-image:url(./icon/square.on.square.svg);"></div>
+              <div class="hint" style="bottom: 20px; right: -15px">
+                <span>Copy</span>
+              </div>
+            </div>
+            <div style="font-size: 11px; font-weight: 500;"><span>8:10 PM</span></div>
+            <div class="spacer"></div>
+          </div>
+        </div>
+  
+
+        <div class="spacer"></div>
+      </section>
+
+      <footer class="vstack">
+        <!-- editor -->
+        <section class="min-w-panel editor">
+          <div contenteditable="true" class="editor-textarea" placeholder="Ask OpenCodee anything, @ to add files, / for commands, $ for skills"></div>
+          <div class="editor-toolbar hstack" spacing="l" alignment="center">
+            <a class="hstack editor-toolbar-item hint-trigger" spacing="s" alignment="center"
+                    style="padding: 9px;">
+              <div><div class="svg" style="height:12px; width:12px; mask-image:url(./icon/plus.svg);"></div></div>
+              <div class="hint" style="bottom: 35px; left: 0px">
+                <span>Add files and more</span>
+              </div>
+            </a>
+
+            <!-- select-model -->
+            <div style="position: relative;">
+              <label for="select-model" class="hstack editor-toolbar-item hint-trigger" spacing="s" alignment="center">
+                <span>GPT-5.4</span>
+                <div><div class="svg" style="height:6px; width:10px; mask-image:url(./icon/chevron.down.svg);"></div></div>
+                <div class="hint" style="bottom: 35px; left: -10px">
+                  <span>Choose model</span>
+                </div>
+              </label>
+              <input type="checkbox" id="select-model" class="popup-trigger"/>
+              <div class="popup popup-panel vstack" alignment="leading" spacing="s" style="bottom: 40px; min-width: 200px;">
+                <div style="padding: 0px 8px;">Model</div>
+                <div class="vstack" style="max-width: 100%;" fill>
+                  <label for="select-model" class="editor-toolbar-popup-row hovered hstack">
+                    <span>GPT-5.4</span>
+                    <div class="spacer"></div>
+                    <div><div class="svg" style="height:8px; width:8px; mask-image:url(./icon/checkmark.svg);"></div></div>
+                  </label>
+                  <label for="select-model" class="editor-toolbar-popup-row hovered">GPT-5.2-Codex</label>
+                  <label for="select-model" class="editor-toolbar-popup-row hovered">GPT-5.1-Codex-Max</label>
+                  <label for="select-model" class="editor-toolbar-popup-row hovered">GPT-5.4-Mini</label>
+                  <label for="select-model" class="editor-toolbar-popup-row hovered">GPT-5.3-Codex</label>
+                  <label for="select-model" class="editor-toolbar-popup-row hovered">GPT-5.3-Codex-Spark</label>
+                  <label for="select-model" class="editor-toolbar-popup-row hovered">GPT-5.2</label>
+                  <label for="select-model" class="editor-toolbar-popup-row hovered">GPT-5.1-Codex-Mini</label>
+                </div>
+              </div>
+            </div>
+            
+            <!-- select-reasoning -->
+            <div style="position: relative;">
+              <label for="select-reasoning" class="hstack editor-toolbar-item hint-trigger" spacing="s" alignment="center">
+                <span>High</span>
+                <div><div class="svg" style="height:6px; width:10px; mask-image:url(./icon/chevron.down.svg);"></div></div>
+                <div class="hint" style="bottom: 35px; left: -50px">
+                  <span>Select reasoning effort</span>
+                </div>
+              </label>
+              <input type="checkbox" id="select-reasoning" class="popup-trigger"/>
+              <div class="popup popup-panel vstack" alignment="leading" spacing="s" style="bottom: 40px; min-width: 120px;">
+                <div style="padding: 0px 8px;">Reasoning</div>
+                <div class="vstack">
+                  <label for="select-reasoning" class="editor-toolbar-popup-row hovered">Low</label>
+                  <label for="select-reasoning" class="editor-toolbar-popup-row hovered">Medium</label>
+                  <label for="select-reasoning" class="editor-toolbar-popup-row hovered hstack">
+                    <span>High</span>
+                    <div class="spacer"></div>
+                    <div><div class="svg" style="height:8px; width:8px; mask-image:url(./icon/checkmark.svg);"></div></div>
+                  </label>
+                  <label for="select-reasoning" class="editor-toolbar-popup-row hovered">Extra High</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="spacer"></div>
+            
+            <a class="hstack hint-trigger" spacing="s" alignment="center">
+              <div><div class="svg" style="background-color: #878787; height:30px; width:30px; mask-image:url(./icon/arrow.up.circle.fill.svg);"></div></div>
+              <div class="hint" style="bottom: 33px; right: -15px">
+                <span>Send</span>
+              </div>
+            </a>
+          </div>
+        </section>
+        
+        <!-- toolbar -->
+        <section class="min-w-panel footer-toolbar hstack">
+          <div class="spacer"></div>
+
+          <a class="hstack footer-toolbar-item hint-trigger" spacing="s" alignment="center">
+            <div><div class="svg" style="height:13px; width:14px; mask-image:url(./icon/gearshape.svg);"></div></div>
+            <span>Custom</span>
+            <div><div class="svg" style="height:6px; width:14px; mask-image:url(./icon/chevron.down.svg);"></div></div>
+            <div class="hint" style="bottom: 28px; right: -20px">
+              <span>Change permissions</span>
+            </div>
+          </a>
+
+          <div class="hstack footer-toolbar-item" spacing="s" alignment="center">
+            <div><div class="svg" style="background-color: #3a3a3b; height:13px; width:14px; mask-image:url(./icon/circle_50.svg); mask-type: luminance; mask-mode: luminance;"></div></div>
+            <span>0%</span>
+          </div>
+        </section>
+      </footer> 
+    </div>
+  </body>
+</html>

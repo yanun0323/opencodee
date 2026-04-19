@@ -1,0 +1,98 @@
+textarea {
+  border: none;
+  overflow: auto;
+  outline: none;
+
+  -webkit-box-shadow: none;
+  -moz-box-shadow: none;
+  box-shadow: none;
+
+  resize: none; /*remove the resize handle on the bottom right*/
+}
+
+input {
+  border: none;
+  outline: none;
+  background-color: transparent;
+
+  -webkit-box-shadow: none;
+  -moz-box-shadow: none;
+  box-shadow: none;
+}
+
+textarea::placeholder, input::placeholder {
+  -webkit-user-select: none; /* Safari */
+  -moz-user-select: none;    /* Firefox */
+  -ms-user-select: none;     /* IE 10+ and Edge */
+  user-select: none;         /* Standard syntax */
+}
+
+a {
+  display: inline-block;
+  font: inherit;
+  cursor: pointer;
+  outline: inherit;
+  color: inherit;
+  -webkit-user-select: none; /* Safari */
+  -moz-user-select: none;    /* Firefox */
+  -ms-user-select: none;     /* IE 10+ and Edge */
+  user-select: none;         /* Standard syntax */
+}
+
+span, p {
+  display: inline-block;
+  font: inherit;
+  outline: inherit;
+  color: inherit;
+
+  white-space: nowrap;    /* Prevents text from wrapping to a new line */
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  -webkit-user-select: none; /* Safari */
+  -moz-user-select: none;    /* Firefox */
+  -ms-user-select: none;     /* IE 10+ and Edge */
+  user-select: none;         /* Standard syntax */
+}
+
+span[auto], p[auto] {
+  white-space: wrap;    /* Prevents text from wrapping to a new line */
+  overflow: hidden;
+  text-overflow: clip;
+  line-height: 1.5;
+
+  -webkit-user-select: text; /* Safari */
+  -moz-user-select: text;    /* Firefox */
+  -ms-user-select: text;     /* IE 10+ and Edge */
+  user-select: text;         /* Standard syntax */
+}
+
+button {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  cursor: pointer;
+  outline: inherit;
+  color: inherit;
+} 
+
+
+
+label {
+  display: inline-block;
+  cursor: pointer;
+  font: inherit;
+  outline: inherit;
+  color: inherit;
+
+  white-space: nowrap;    /* Prevents text from wrapping to a new line */
+  overflow: visible;
+  text-overflow: ellipsis;
+  
+  -webkit-user-select: none; /* Safari */
+  -moz-user-select: none;    /* Firefox */
+  -ms-user-select: none;     /* IE 10+ and Edge */
+  user-select: none;         /* Standard syntax */
+}

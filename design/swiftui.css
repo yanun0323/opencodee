@@ -1,0 +1,128 @@
+:root {
+  --ui-space-s: 5px;
+  --ui-space-m: 10px;
+  --ui-space-l: 15px;
+
+  --ui-text-s: 12px;
+  --ui-text-m: 14px;
+  --ui-text-l: 20px;
+  --ui-text-xl: 30px;
+}
+
+.hstack,
+.vstack {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  width: auto;
+  height: auto;
+}
+
+.hstack {
+  flex-direction: row;
+  max-width: 100%;
+}
+
+.vstack {
+  flex-direction: column;
+}
+
+.zstack {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.zstack > * {
+  grid-area: 1 / 1;
+}
+
+.spacer {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+.hstack[fit] {
+  height: fit-content;
+}
+
+.vstack[fit] {
+  width: fit-content;
+}
+
+.hstack[fill] {
+  height: 100%;
+}
+
+.vstack[fill] {
+  width: 100%;
+}
+
+.hstack[spacing="0"],
+.vstack[spacing="0"] { gap: 0; }
+
+.hstack[spacing="s"],
+.vstack[spacing="s"] { gap: var(--ui-space-s); }
+
+.hstack[spacing="m"],
+.vstack[spacing="m"] { gap: var(--ui-space-m); }
+
+.hstack[spacing="l"],
+.vstack[spacing="l"] { gap: var(--ui-space-l); }
+
+/* ✅ 修正：justify-content 改為 center，允許巢狀居中生效 */
+.hstack[alignment="center"] { align-items: center; justify-content: center; }
+.hstack[alignment="top"]    { align-items: flex-start; justify-content: center; }
+.hstack[alignment="bottom"] { align-items: flex-end; justify-content: center; }
+
+.vstack[alignment="center"] { align-items: center; justify-content: flex-start; }
+.vstack[alignment="leading"]{ align-items: flex-start; justify-content: flex-start; }
+.vstack[alignment="trailing"]{ align-items: flex-end; justify-content: flex-start; }
+
+.divider {
+  background-color: gray;
+  opacity: 0.25;
+  flex: 0 0 auto;
+}
+
+/* ✅ 修正：改用 descendants 選擇器，避免嵌套多層時失效 */
+.hstack .divider,
+.vstack .divider {
+  flex: 0 0 auto;
+}
+
+.vstack .divider {
+  width: 100%;
+  height: 0.5px;
+}
+
+.hstack .divider {
+  width: 0.5px;
+  align-self: stretch;
+}
+
+.text[font="body"] {
+  font-size: var(--ui-text-m);
+  line-height: 1.5;
+}
+
+.text[font="title"] {
+  font-size: var(--ui-text-l);
+  line-height: 1.2;
+  font-weight: 600;
+}
+
+.text[font="large_title"] {
+  font-size: var(--ui-text-xl);
+  line-height: 1.2;
+  font-weight: 600;
+}
+
+.text[font="caption"] {
+  font-size: var(--ui-text-s);
+  line-height: 1.4;
+  opacity: 0.7;
+}
