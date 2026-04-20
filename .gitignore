@@ -47,6 +47,7 @@ node_modules
 .vite
 .bun-install
 .bun-cache
+.npm-cache
 
 # ========================
 # Temp / Runtime

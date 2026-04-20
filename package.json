@@ -1,0 +1,71 @@
+{
+  "name": "opencodee",
+  "displayName": "OpenCodee",
+  "description": "VS Code extension webview for OpenCode serve.",
+  "version": "0.0.1",
+  "publisher": "local",
+  "license": "UNLICENSED",
+  "private": true,
+  "engines": {
+    "vscode": "^1.95.0",
+    "node": ">=20.18.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:opencodee.openPanel"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "opencodee.openPanel",
+        "title": "OpenCodee: Open Panel"
+      }
+    ],
+    "configuration": {
+      "title": "OpenCodee",
+      "properties": {
+        "opencodee.server.host": {
+          "type": "string",
+          "default": "127.0.0.1",
+          "description": "Hostname used to connect to opencode serve."
+        },
+        "opencodee.server.port": {
+          "type": "number",
+          "default": 4096,
+          "description": "Port used to connect to opencode serve."
+        },
+        "opencodee.server.username": {
+          "type": "string",
+          "default": "opencode",
+          "description": "HTTP basic auth username for opencode serve."
+        },
+        "opencodee.server.password": {
+          "type": "string",
+          "default": "",
+          "description": "HTTP basic auth password for opencode serve."
+        },
+        "opencodee.server.command": {
+          "type": "string",
+          "default": "opencode",
+          "description": "Executable used to start opencode serve when no server is running."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "verify": "bun run typecheck && bun run test && bun run build"
+  },
+  "devDependencies": {
+    "@types/node": "24.7.2",
+    "@types/vscode": "1.105.0",
+    "esbuild": "0.25.10",
+    "typescript": "5.9.3"
+  }
+}
